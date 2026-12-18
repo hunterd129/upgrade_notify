@@ -1,35 +1,5 @@
 const std = @import("std");
-
-const NotifyUrgency = c_int;
-const NOTIFY_URGENCY_CRITICAL: NotifyUrgency = 2;
-
-const NotifyNotification = opaque {};
-
-extern fn notify_init(app_name: [*:0]const u8) c_int;
-extern fn notify_uninit() void;
-
-extern fn notify_notification_new(
-    summary: [*:0]const u8,
-    body: ?[*:0]const u8,
-    icon: ?[*:0]const u8,
-) ?*NotifyNotification;
-
-extern fn notify_notification_set_urgency(
-    notification: *NotifyNotification,
-    urgency: NotifyUrgency,
-) void;
-
-extern fn notify_notification_set_app_icon(
-    notification: *NotifyNotification,
-    icon: [*:0]const u8,
-) void;
-
-extern fn notify_notification_show(
-    notification: *NotifyNotification,
-    error_out: ?*anyopaque,
-) c_int;
-
-extern fn g_object_unref(object: *anyopaque) void;
+const c = @import("notify.zig");
 
 const Status = struct {
     body: []const u8,
@@ -93,10 +63,10 @@ pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
     const io = init.io;
 
-    if (notify_init("Upgrade Notify") == 0) {
+    if (c.notify_init("Upgrade Notify") == 0) {
         return error.NotifyInitFailed;
     }
-    defer notify_uninit();
+    defer c.notify_uninit();
 
     const status = getUpdateStatus(allocator, io);
     defer if (status.owned) allocator.free(status.body);
@@ -104,14 +74,14 @@ pub fn main(init: std.process.Init) !void {
     const body_z = try allocator.dupeSentinel(u8, status.body, 0);
     defer allocator.free(body_z);
 
-    const notification = notify_notification_new(
+    const notification = c.notify_notification_new(
         "Upgrade Notify",
         body_z.ptr,
         status.icon.ptr,
     ) orelse return error.NotificationCreateFailed;
-    defer g_object_unref(@ptrCast(notification));
+    defer c.g_object_unref(@ptrCast(notification));
 
-    notify_notification_set_urgency(notification, NOTIFY_URGENCY_CRITICAL);
-    notify_notification_set_app_icon(notification, "document-save-symbolic");
-    _ = notify_notification_show(notification, null);
+    c.notify_notification_set_urgency(notification, c.NOTIFY_URGENCY_CRITICAL);
+    c.notify_notification_set_app_icon(notification, "document-save-symbolic");
+    _ = c.notify_notification_show(notification, null);
 }

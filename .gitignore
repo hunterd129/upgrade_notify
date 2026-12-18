@@ -1,2 +1,4 @@
 /bin/*
 !/bin/.gitkeep
+/src/notify.h
+/src/update_zig_notify.sh

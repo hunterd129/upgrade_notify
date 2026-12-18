@@ -1,7 +1,6 @@
 Mostly just a personal project.
-I didn't like how cachyOS did update notifications,
-so i wrote a simplified version in C++.
+I didn't like how CachyOS did update notifications,
+so i wrote a simplified version in Zig.
 
-To simplfy, all this does it send a notification
-indicating that updates are available,
-as well as the count.
+In short, all this does is send a notification
+indicating that updates are available, as well as how many.
